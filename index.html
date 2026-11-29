@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DevOpsVaultX · License Revocation Registry</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      background: radial-gradient(circle at 85% 15%, rgba(20, 184, 166, 0.22), transparent 45%),
+                  linear-gradient(145deg, #0b1324 0%, #0f172a 60%, #0d2b2e 100%);
+      color: #f8fafc;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+    }
+    .vault {
+      width: 100%;
+      max-width: 640px;
+      background: rgba(15, 23, 42, 0.78);
+      border: 1px solid rgba(94, 234, 212, 0.24);
+      border-radius: 18px;
+      padding: 26px 28px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+      display: grid;
+      gap: 18px;
+    }
+    .head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
+    .kicker { font-size: 10.5px; font-weight: 800; letter-spacing: 0.1em; color: #5eead4; text-transform: uppercase; }
+    h1 { margin: 4px 0 0; font-size: 21px; font-weight: 800; letter-spacing: -0.01em; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px;
+      border-radius: 999px; font-size: 11px; font-weight: 800; letter-spacing: 0.05em;
+      background: rgba(16, 185, 129, 0.16); border: 1px solid rgba(52, 211, 153, 0.35); color: #6ee7b7;
+    }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: #10b981; }
+    .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+    @media (max-width: 560px) { .grid { grid-template-columns: 1fr; } }
+    .tile {
+      padding: 12px 14px; border-radius: 12px;
+      background: rgba(2, 6, 23, 0.52); border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .lbl { font-size: 10px; font-weight: 700; letter-spacing: 0.06em; color: #94a3b8; text-transform: uppercase; }
+    .val { font-size: 14px; font-weight: 700; margin-top: 4px; color: #f1f5f9; }
+    .mono { font-family: ui-monospace, Menlo, monospace; }
+    .box {
+      padding: 13px 15px; border-radius: 12px;
+      background: rgba(20, 184, 166, 0.08); border: 1px solid rgba(94, 234, 212, 0.2);
+      font-size: 12.5px; color: #cbd5e1; line-height: 1.55;
+    }
+    .foot {
+      display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+      font-size: 12px; color: #94a3b8; border-top: 1px solid rgba(255, 255, 255, 0.08); padding-top: 14px;
+    }
+    a { color: #5eead4; text-decoration: none; font-weight: 600; }
+    a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <main class="vault">
+    <div class="head">
+      <div>
+        <div class="kicker">DEVOPSVAULTX · DIGITAL VENDOR AUTHORITY</div>
+        <h1>License Revocation Registry</h1>
+      </div>
+      <span class="pill"><span class="dot"></span> FEED ONLINE</span>
+    </div>
+
+    <div class="grid">
+      <div class="tile">
+        <div class="lbl">Algorithm</div>
+        <div class="val mono">Ed25519 + SHA-256</div>
+      </div>
+      <div class="tile">
+        <div class="lbl">Revoked Hashes</div>
+        <div class="val mono" id="revCount">Loading...</div>
+      </div>
+      <div class="tile">
+        <div class="lbl">Last Updated</div>
+        <div class="val mono" id="revUpdated">—</div>
+      </div>
+    </div>
+
+    <div class="box">
+      This endpoint serves irreversible SHA-256 digests of revoked DevOpsVaultX software certificates. No client store names, emails, or license tokens are exposed.
+    </div>
+
+    <div class="foot">
+      <span>Maintained by <strong style="color:#f8fafc;">Sachin Thokal</strong> · DevOpsVaultX</span>
+      <span><a href="./revoked.json">View revoked.json</a> · <a href="https://devopsvaultx.com">devopsvaultx.com</a></span>
+    </div>
+  </main>
+
+  <script>
+    fetch("./revoked.json", { cache: "no-store" })
+      .then((r) => r.json())
+      .then((d) => {
+        document.getElementById("revCount").textContent = String(d.count ?? Object.keys(d.revoked || {}).length);
+        document.getElementById("revUpdated").textContent = d.updated_at ? String(d.updated_at).slice(0, 10) : "Live";
+      })
+      .catch(() => {
+        document.getElementById("revCount").textContent = "Unavailable";
+      });
+  </script>
+</body>
+</html>
